@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Ponto Final</title>
-<meta name="claude:search" content="Protótipo de jogo de aventura e ação 3D em terceira pessoa, em português. A pessoa alterna entre dois heróis, Juba (pião de energia) e Téo (guarda-chuva da invisibilidade), e enfrenta criaturas Traga-Lume para reacender um lampião. Três câmeras: do alto, atrás do herói e primeira pessoa. Visual cartunesco ao entardecer, com toque ou teclado.">
+<title>Caverna da Ilusão</title>
+<meta name="claude:search" content="Protótipo de jogo de aventura e ação 3D em terceira pessoa, em português. A pessoa alterna entre dois heróis, Juba (pião de energia) e Téo (guarda-chuva da invisibilidade), e enfrenta criaturas Traga-Lume para reacender um lampião. Três câmeras: do alto, atrás do herói e primeira pessoa. Classes e dados de vinte lados no estilo dos RPGs de mesa. Visual cartunesco ao entardecer, com toque ou teclado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&family=Bungee&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.min.js"}}</script>
@@ -23,6 +23,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .who img{width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:#7cc4bd}
 .who.on img{border-color:var(--sun)}
 .who b{display:block;line-height:1.1;text-shadow:0 1px 3px #0009}
+.who small{display:block;font-weight:500;font-size:13px}
 .pips{display:flex;gap:4px;margin-top:4px}
 .pips i{width:15px;height:10px;border-radius:3px;background:#0d2e33b0;box-shadow:0 0 0 1.5px var(--ink)}
 .pips i.f{background:var(--sun)}
@@ -49,8 +50,9 @@ svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-l
 #flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px var(--coral);opacity:0}
 #veu{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 30px #5df2dc99;opacity:0;transition:opacity .25s}
 @media(max-width:480px){#sys #camN{display:none}#sys #bC{justify-content:center;padding:0;width:44px}}
-.cover{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:28px max(24px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-bottom));background:linear-gradient(#0d2e3300 25%,#0d2e33e8 82%)}
+.cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;overflow-y:auto;touch-action:pan-y;padding:20px max(24px,env(safe-area-inset-left)) max(28px,env(safe-area-inset-bottom));background:linear-gradient(#0d2e3300 25%,#0d2e33e8 82%)}
 .cover h1,.cover h2{font:400 clamp(42px,10vmin,76px)/1 Bungee,Impact,sans-serif;margin:0 0 10px;text-shadow:0 4px 0 var(--ink)}
+details{flex:none}.cover>:first-child{margin-top:auto!important}
 .cover p{margin:0 0 16px;max-width:34em}
 .cover .go{background:var(--sun);color:var(--ink);font:400 22px/1 Bungee,Impact,sans-serif;padding:17px 34px;border-radius:12px;box-shadow:0 5px 0 #b9811a;min-height:54px}
 .cover .go:active{transform:translateY(4px);box-shadow:0 1px 0 #b9811a}
@@ -59,9 +61,10 @@ svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-l
 #cams button{min-height:44px;padding:8px 12px;border-radius:9px;background:var(--ink);box-shadow:inset 0 0 0 2px #fff6e355;font-weight:700;font-size:15px}
 #cams button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #sys #bC{width:auto;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700}#bC svg{width:24px;height:24px}
+details{font-size:13px;margin-top:10px;max-width:46em;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}summary{cursor:pointer;padding:6px 0}
 .keys{font-size:15px;margin:16px 0 0!important;opacity:.88}
 @media(orientation:landscape){.cover{background:linear-gradient(90deg,#0d2e33f0 30%,#0d2e3300 72%)}.cover p{max-width:26em}}
-@media(max-height:460px){#say.tip{top:auto;bottom:12px;left:42%;width:330px;font-size:15px}#goal{right:auto;left:50%;transform:translateX(-50%);top:14px}.cover p{margin-bottom:10px}}
+@media(max-height:460px){#camD{display:none}#say.tip{top:auto;bottom:12px;left:42%;width:330px;font-size:15px}#goal{right:auto;left:50%;transform:translateX(-50%);top:14px}.cover p{margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -85,12 +88,13 @@ svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-l
   <button id="bF" aria-label="Tela cheia" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 <section class="cover" id="title">
-  <h1>Ponto Final</h1>
-  <p>O último ônibus da noite passou do fim da linha. Juba e Téo desceram num mundo onde alguém está engolindo a luz.</p>
+  <h1>Caverna da Ilusão</h1>
+  <p>Voltando de uma noite de RPG, Juba e Téo desceram do último ônibus dentro da própria aventura. E alguém está engolindo a luz.</p>
   <div id="cams" role="group" aria-label="Câmera"><button>Do alto</button><button>Atrás do herói</button><button>Primeira pessoa</button></div>
   <p id="camD"></p>
   <button class="go" id="go" disabled>Carregando…</button>
   <p class="keys" id="keys"></p>
+  <details><summary>Créditos</summary>This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</details>
 </section>
 <section class="cover" id="end" hidden><h2></h2><p></p><button class="go" id="again">Jogar de novo</button></section>
 <script>
@@ -109,12 +113,12 @@ const CFG={
   inimigo:{vel:2.9,aviso:.62,bote:.42,descanso:1},
 };
 const FALAS={
-  intro:[[null,'Meia-noite e dez. O último ônibus da linha 000 passou do ponto final e continuou andando.'],
-    [0,'Téo, me diz que esse céu é normal.'],
-    [1,'A placa diz que este lugar se chama Vésper. E que o lampião nunca deveria apagar.'],
-    [0,'Então quem apagou está voltando para buscar o resto da luz.']],
+  intro:[[null,'Meia-noite e dez. A turma voltava da mesa de RPG quando o último ônibus da linha 000 passou do ponto final e continuou andando.'],
+    [0,'Téo, esse céu é igual ao da nossa campanha.'],
+    [1,'Vésper. A Caverna da Ilusão. Fui eu que desenhei esse mapa, Juba.'],
+    [0,'Então eu sou feiticeira, você é ladino, e alguém está apagando os lampiões.']],
   ondas:[[0,'Traga-Lumes! Quando eles se abaixarem, esquive.'],
-    [1,'Eles não querem a gente. Querem a luz que a gente carrega.'],
+    [1,'Cada golpe rola um d20: 20 dobra o dano, 1 sai fraco. Invisível, eu rolo dois e fico com o melhor.'],
     [0,'O lampião está puxando a luz de volta. Falta pouco!']],
   fim:[[null,'O lampião acendeu. Muito longe dali, outro respondeu.'],
     [1,'São vários pontos, Juba. É uma linha.'],
@@ -259,6 +263,11 @@ const onibus={x:0,z:-14.2,hx:4.1,hz:1.7};
   // Placa de parada
   obst.push({x:-3.2,z:-9.6,r:.25});const py=H(-3.2,-9.6);
   p.push([cil(.05,.06,2.6),'#d7d2c4',[-3.2,py+1.3,-9.6],[0,0,.08]]);
+  // Boca da caverna: arco de pedra na borda da ilha
+  {const ax=-11.6,az=-9.2,g=atan2(-ax,-az),ay=H(ax,az),c=cos(g),q=sin(g);
+    for(let i=0;i<11;i++){const t=i/10*PI,u=cos(t)*2,v=sin(t)*2.7;p.push([new T.DodecahedronGeometry(1,0),i%2?'#6f7d88':'#8a98a0',[ax+u*c,ay+v+.25,az-u*q],[i,i*2,0],.62+(i%3)*.08])}
+    p.push([new T.CircleGeometry(1,24),'#0f3a44',[ax,ay+.4,az],[0,g,0],[1.8,2.3,1]],[new T.CircleGeometry(1,20),'#1c7f80',[ax+q*.03,ay+.4,az+c*.03],[0,g,0],[1.05,1.5,1],1],[new T.CircleGeometry(1,16),'#8ff5e0',[ax+q*.06,ay+.4,az+c*.06],[0,g,0],[.45,.75,1],1]);
+    for(const k of[-1.8,-.6,.6,1.8])obst.push({x:ax+k*c,z:az-k*q,r:.8})}
   // Banco
   const by=H(3.6,-9.4);obst.push({x:3.1,z:-9.4,r:.6},{x:4.1,z:-9.4,r:.6});
   p.push([caixa(2,.12,.6,.05),'#c67b45',[3.6,by+.55,-9.4]],[caixa(2,.5,.1,.04),'#d98c50',[3.6,by+1.02,-9.7],[-.15,0,0]],[cil(.06,.06,.6),'#24474f',[2.9,by+.25,-9.4]],[cil(.06,.06,.6),'#24474f',[4.3,by+.25,-9.4]]);
@@ -286,6 +295,10 @@ const onibus={x:0,z:-14.2,hx:4.1,hz:1.7};
   // Ilhas ao longe
   const q=[];[[-48,4,-52,9],[40,-6,-62,13],[66,8,-20,8],[-70,-4,8,12],[22,12,-84,7],[30,-8,60,12],[-34,6,62,8]].forEach(([x,y,z,r],i)=>{
     q.push([torno([[0,-1.5],[.35,-1],[.8,-.3],[1,0],[.7,.12],[0,.2]],11),i%2?'#5a8f80':'#6b7f8a',[x,y,z],[0,i,0],r],[cil(.05,.09,1.1,7),'#e8d2b8',[x+r*.2,y+r*.6,z],[0,0,.1],r],[torno([[0,.3],[.35,.16],[.45,-.05],[0,0]],12),i%2?'#d9695c':'#3a9d96',[x+r*.15,y+r*1.1,z],[0,0,.1],r])});
+  // Castelo em ruínas numa ilha ao longe
+  {const X=22,Y=3,Z=-58;q.push([torno([[0,-1.5],[.35,-1],[.8,-.3],[1,0],[.7,.12],[0,.2]],11),'#6b7f8a',[X,Y,Z],[0,2,0],11]);
+    for(const [x,z,h,w] of[[-4,0,9,1.5],[4,1,7,1.6],[0,-3,13,1.9],[-1.8,3,5,1.1]])q.push([cil(w,w*1.12,h,10),'#8f8a99',[X+x,Y+h/2,Z+z]],[cil(w*1.25,w*1.1,.9,10),'#7a7587',[X+x,Y+h,Z+z]],[new T.ConeGeometry(w*1.3,w*2.4,10),'#b4524d',[X+x,Y+h+w*1.6,Z+z]],[esf(6),'#ffd873',[X+x,Y+h*.75,Z+z+w],[0,0,0],[.28,.5,.15],1]);
+    q.push([caixa(9,4,1,.2),'#837e8f',[X,Y+2,Z+1.5]])}
   scene.add(new T.Mesh(forma(q),mundoMat));
   // Capim que balança com o vento
   const cg=forma([-.09,0,.1].map((x,i)=>[new T.ConeGeometry(.045,.42+i*.08,4),i==1?'#a5cf72':'#6fb27a',[x,.2,(i-1)*.05],[0,0,-x*2.4]]));
@@ -320,6 +333,7 @@ const som={ac:null,on:true,
   lanca(){this.nota(420,.16,'triangle',.12,980)},gira(){this.nota(240,.13,'sawtooth',.05,90)},bate(){this.nota(190,.12,'square',.09,60);this.nota(900,.06,'triangle',.07,400)},
   some(){[660,520,390].forEach((f,i)=>this.nota(f,.25,'sine',.09,f*.8,i*.07))},surge(){[390,520,660].forEach((f,i)=>this.nota(f,.2,'sine',.09,f,i*.05))},
   ai(){this.nota(300,.25,'sawtooth',.1,90)},aviso(){this.nota(130,.45,'sawtooth',.06,260)},lume(){[523,659,784,1047].forEach((f,i)=>this.nota(f,.35,'triangle',.08,f,i*.08))},
+  critico(){[660,880,1320].forEach((f,i)=>this.nota(f,.22,'triangle',.1,f,i*.05))},
   esquiva(){this.nota(500,.14,'sine',.08,180)},troca(){this.nota(440,.1,'triangle',.1);this.nota(660,.14,'triangle',.1,660,.08)}};
 
 /* ============ Cinemática inversa: braço ou perna de dois ossos ============ */
@@ -487,8 +501,16 @@ function colide(p,r){
 const PATAS=6,MAXI=6,P1=.62,P2=.82,patMat=toon();
 const pataA=new T.InstancedMesh(forma(membro(.085,.065,P1,'#5d3d63','#ff9d5c')),patMat,PATAS*MAXI),pataB=new T.InstancedMesh(forma([[torno([[0,-P2],[.02,-P2+.02],[.07,-.25],[.06,0],[0,.03]],8),'#432b4d']]),patMat,PATAS*MAXI);
 for(const p of[pataA,pataB]){p.frustumCulled=false;p.castShadow=true;scene.add(p)}
-const icone=(txt,cor)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='900 60px Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='#14262e';g.lineJoin='round';g.strokeText(txt,32,35);g.fillStyle=cor;g.fillText(txt,32,35);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
+const icone=(txt,cor,px=60)=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font=`900 ${px}px Arial`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='#14262e';g.lineJoin='round';g.strokeText(txt,32,35);g.fillStyle=cor;g.fillText(txt,32,35);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
 const icA=icone('!','#ff7a5c'),icB=icone('?','#5df2dc');
+// Regra da mesa: todo golpe rola um d20. Vantagem rola dois e fica com o maior.
+const d20=()=>1+Math.floor(random()*20),rola=v=>v?max(d20(),d20()):d20();
+const dados=[],faces={};
+function mostraDado(n,p){
+  const cor=n==20?'#ffc93c':n==1?'#ff7a5c':'#fff6e3',s=new T.Sprite(new T.SpriteMaterial({map:faces[n]??=icone(n,cor,n>9?46:56),depthTest:false,fog:false,transparent:true}));
+  s.position.set(p.x+(random()-.5)*.8,p.y+1.7,p.z);s.renderOrder=3;s.tam=n==20?1.5:n==1?1:.62;scene.add(s);dados.push({s,t:0});
+}
+function upDados(dt){for(let i=dados.length;i--;){const d=dados[i];d.t+=dt/.8;d.s.position.y+=dt*1.6*(1-d.t);d.s.scale.setScalar(max(.01,d.s.tam*min(1,d.t*8)*(1+.4*max(0,1-d.t*5))));d.s.material.opacity=clamp((1-d.t)*3);if(d.t>=1){scene.remove(d.s);d.s.material.dispose();dados.splice(i,1)}}}
 class Traga{
   constructor(x,z){
     Object.assign(this,{pos:V(x,H(x,z),z),vel:V(),yaw:atan2(-x,-z),vida:CFG.vidaInimigo,est:'nasce',t:0,tonto:0,foco:null,alt:-1.3,altV:new Mola(130,13),arf:new Mola(110,11),boca:0,fome:random()*1.5+.6,s:.9+random()*.2,sem:random()*9,bateu:false});
@@ -507,8 +529,9 @@ class Traga{
     this.patas.forEach(p=>this.casa(p,p.pe));solta(x,this.pos.y+.2,z,'#c9966a',16,4,.16,.7);
   }
   casa(p,o,ad=0){const c=cos(this.yaw),s=sin(this.yaw),x=p.casa.x*this.s,z=p.casa.z*this.s;o.set(this.pos.x+x*c+z*s+this.vel.x*ad,0,this.pos.z-x*s+z*c+this.vel.z*ad);o.y=H(o.x,o.z);return o}
-  leva(dano,dx,dz,tonto=0){
+  leva(dano,dx,dz,tonto=0,vantagem=false){
     if(this.est=='morre'||this.est=='nasce')return false;
+    const d=rola(vantagem);dano*=d==20?2:d==1?.5:1;mostraDado(d,this.pos);if(d==20){treme(.2);som.critico()}
     this.vida-=dano;this.mat.uni.uFlash.value=.9;this.arf.v+=5;const n=hypot(dx,dz)||1;this.vel.x+=dx/n*5;this.vel.z+=dz/n*5;
     solta(this.pos.x,this.pos.y+.7,this.pos.z,'#ffdf6b',10,5,.09,.45);som.bate();
     if(tonto){this.tonto=tonto;this.est='tonto';this.t=0}
@@ -614,13 +637,13 @@ const acao={
 };
 function troca(forcado){const o=herois[1-jogo.atv];if(o.vida<=0)return;const h=ativo();if(h.sumido>0){h.sumido=0;h.espE=h.cfg.especial}h.act=null;jogo.atv=1-jogo.atv;o.inv=max(o.inv,.5);o.reg=0;som.troca();solta(o.pos.x,o.pos.y+1,o.pos.z,o.i?'#5df2dc':'#ffc93c',12,3.5,.08,.5,4);
   if(forcado)fala([o.i,o.i?'Juba caiu! Aguenta que eu seguro eles.':'Téo caiu! Agora é comigo.'],3.2);hud()}
-function atingeArea(x,z,r,dano,tonto,cond){let n=0;for(const e of jogo.ini){const dx=e.pos.x-x,dz=e.pos.z-z;if(hypot(dx,dz)<r+.6&&(!cond||cond(dx,dz)))n+=e.leva(dano,dx,dz,tonto)?1:0}return n}
+function atingeArea(x,z,r,dano,tonto,cond,vantagem){let n=0;for(const e of jogo.ini){const dx=e.pos.x-x,dz=e.pos.z-z;if(hypot(dx,dz)<r+.6&&(!cond||cond(dx,dz)))n+=e.leva(dano,dx,dz,tonto,vantagem)?1:0}return n}
 
 function golpes(h,dt){
   const a=h.act;if(!a)return;a.t+=dt;const k=a.t/a.dur;
   if(a.tipo=='arremesso'&&k>.4&&!a.foi){a.foi=true;const f=h.frente,m=new T.Mesh(geoPiao,brilhoMat);m.position.set(h.pos.x+f.x*.7,h.pos.y+1,h.pos.z+f.z*.7);scene.add(m);
     jogo.tiros.push({m,v:f.multiplyScalar(17),t:0,alvo:h.alvo?.vida>0?h.alvo:null,pulos:1,ja:new Set()});som.lanca()}
-  if(a.tipo=='gira'&&k>.36&&!a.foi){a.foi=true;const f=h.frente;const n=atingeArea(h.pos.x,h.pos.z,h.cfg.alcance,h.cfg.dano*(h.emb?h.cfg.emboscada:1),h.emb?1.6:0,(x,z)=>(x*f.x+z*f.z)/(hypot(x,z)||1)>-.1);
+  if(a.tipo=='gira'&&k>.36&&!a.foi){a.foi=true;const f=h.frente;const n=atingeArea(h.pos.x,h.pos.z,h.cfg.alcance,h.cfg.dano*(h.emb?h.cfg.emboscada:1),h.emb?1.6:0,(x,z)=>(x*f.x+z*f.z)/(hypot(x,z)||1)>-.1,h.emb);
     for(let i=0;i<9;i++){const g=h.yaw+(i-4)*.33;solta(h.pos.x+sin(g)*1.6,h.pos.y+1,h.pos.z+cos(g)*1.6,h.emb?'#5df2dc':'#fff6e3',1,.6,.1,.25,0)}
     if(n&&h.emb){treme(.25);solta(h.pos.x+f.x*1.6,h.pos.y+1,h.pos.z+f.z*1.6,'#5df2dc',22,7,.11,.6)}}
   if(a.tipo=='planta'&&k>.55&&!a.foi){a.foi=true;const f=h.frente,m=new T.Mesh(geoPiao,brilhoMat);m.scale.setScalar(3.4);const p=V(h.pos.x+f.x*2.2,0,h.pos.z+f.z*2.2);colide(p,.6);m.position.set(p.x,H(p.x,p.z)+.85,p.z);scene.add(m);jogo.peao&&scene.remove(jogo.peao.m);jogo.peao={m,t:0,q:0};treme(.2);som.lanca()}
@@ -674,7 +697,7 @@ addEventListener('blur',limpa);
 const IC={piao:'<path d="M5 9h14c0 4-4 7-7 12C9 16 5 13 5 9zM9 9V6h6v3M12 6V3"/>',grande:'<path d="M7 9h10c0 3-3 5-5 9-2-4-5-6-5-9zM12 9V5M3 15c1 3 4 5 6 6M21 15c-1 3-4 5-6 6"/>',golpe:'<path d="M5 19L16 8M14 4c4 0 6 2 6 6-4 0-6-2-6-6zM4 10c1-3 3-5 6-6"/>',some:'<path d="M3 12a9 9 0 0118 0zM12 12v7a2 2 0 004 0M12 3v0"/>'};
 let retratos=['',''];
 function hud(){
-  $('team').innerHTML=herois.map((h,i)=>`<div class="who ${i==jogo.atv?'on':''}"><img alt="" src="${retratos[i]}"><div><b>${h.nome}</b><div class="pips">${Array.from({length:CFG.vidaHeroi},(_,k)=>`<i class="${k<h.vida?'f':''}"></i>`).join('')}</div></div></div>`).join('');
+  $('team').innerHTML=herois.map((h,i)=>`<div class="who ${i==jogo.atv?'on':''}"><img alt="" src="${retratos[i]}"><div><b>${h.nome}<small>${i?'Ladino':'Feiticeira'}</small></b><div class="pips">${Array.from({length:CFG.vidaHeroi},(_,k)=>`<i class="${k<h.vida?'f':''}"></i>`).join('')}</div></div></div>`).join('');
   $('goal').textContent=`Luz do lampião ${jogo.luz}/${total}`;
   const t=jogo.atv;$('icA').innerHTML=t?IC.golpe:IC.piao;$('icS').innerHTML=t?IC.some:IC.grande;$('lbA').textContent=t?'Golpe':'Pião';$('lbS').textContent=t?'Sumir':'Pião-mor';
 }
@@ -695,7 +718,7 @@ function posa(){herois.forEach((h,i)=>{h.pos.set(i?.9:-.3,0,i?6.2:5.4);h.pos.y=H
 function comeca(onda=0,semIntro){prepara(onda);if(semIntro)solteOnda();else{posa();jogo.fase='conversa';conversa(FALAS.intro,solteOnda)}}
 function perdeu(){jogo.fase='fim';limpa();$('say').hidden=true;setTimeout(()=>{$('hud').hidden=true;const e=$('end');e.hidden=false;e.querySelector('h2').textContent='A luz apagou';e.querySelector('p').textContent='Quando um Traga-Lume se abaixar e piscar, esquive para o lado. Troque de herói antes de ficar sem vida: quem descansa se recupera.';$('again').textContent='Tentar de novo';jogo.voltar=()=>comeca(jogo.onda,true)},1300)}
 function venceu(){jogo.fase='vitoria';limpa();herois.forEach(h=>{h.vida=max(h.vida,1);h.caido=0;h.sumido=0;h.comemora=1});hud();som.lume();
-  setTimeout(()=>{herois.forEach(h=>h.comemora=0);posa();cam.yaw=PI*.7;cam.alvo.set(.3,1,5.8);jogo.fase='conversa';conversa(FALAS.fim,()=>{$('hud').hidden=true;const e=$('end');e.hidden=false;e.querySelector('h2').textContent='Próxima parada';e.querySelector('p').textContent='Você reacendeu o primeiro lampião de Vésper. O protótipo termina aqui.';$('again').textContent='Jogar de novo';jogo.voltar=()=>{jogo.aurora=0;comeca(0,true)}})},2600)}
+  setTimeout(()=>{herois.forEach(h=>h.comemora=0);posa();cam.yaw=PI*.7;cam.alvo.set(.3,1,5.8);jogo.fase='conversa';conversa(FALAS.fim,()=>{$('hud').hidden=true;const e=$('end');e.hidden=false;e.querySelector('h2').textContent='Próxima parada';e.querySelector('p').textContent='Você reacendeu o primeiro lampião da Caverna da Ilusão. O protótipo termina aqui.';$('again').textContent='Jogar de novo';jogo.voltar=()=>{jogo.aurora=0;comeca(0,true)}})},2600)}
 $('go').addEventListener('click',()=>{som.liga();comeca()});$('again').addEventListener('click',()=>{som.liga();jogo.voltar()});
 $('bC').addEventListener('click',acao.camera);document.querySelectorAll('#cams button').forEach((b,i)=>b.addEventListener('click',()=>mudaCam(i)));
 $('bM').addEventListener('click',()=>{som.on=!som.on;$('snd').style.opacity=som.on?1:0;som.liga()});
@@ -724,7 +747,7 @@ function atualiza(dt){
   if(jogo.tFala>0&&(jogo.tFala-=dt)<=0&&!jogo.fila)$('say').hidden=true;
 }
 function desenhaCena(dt,real){
-  herois.forEach(h=>h.anima(dt));jogo.ini.forEach((e,i)=>e.anima(dt,i));pataA.count=pataB.count=jogo.ini.length*PATAS;pataA.instanceMatrix.needsUpdate=pataB.instanceMatrix.needsUpdate=true;upFx(dt);
+  herois.forEach(h=>h.anima(dt));jogo.ini.forEach((e,i)=>e.anima(dt,i));pataA.count=pataB.count=jogo.ini.length*PATAS;pataA.instanceMatrix.needsUpdate=pataB.instanceMatrix.needsUpdate=true;upFx(dt);upDados(dt);
   // luz do lampião e amanhecer
   const L=jogo.luz/total,fl=1+.05*sin(tempo.value*11)+.03*sin(tempo.value*23);lampiao.luz.intensity=damp(lampiao.luz.intensity,L*34,3,dt)*(L?fl**.2:1);lampiao.mat.color.setRGB(lerp(.04,1,L)*fl,lerp(.1,.78,L)*fl,lerp(.12,.3,L));
   jogo.aurora=damp(jogo.aurora,jogo.luz>=total?1:0,.9,dt);ceu.material.uniforms.uDawn.value=jogo.aurora;hemi.intensity=1.75+jogo.aurora*.9;scene.fog.color.setRGB(lerp(.694,.95,jogo.aurora),lerp(.254,.55,jogo.aurora),lerp(.188,.32,jogo.aurora));
