@@ -12,6 +12,7 @@ Protótipo de um jogo de aventura 3D com classes e dados no estilo dos RPGs de m
 - Na masmorra, um teste de Percepção decide se Téo percebe o perigo do baú.
 - Juba é maga: magia de longe com o cajado e Bola de fogo.
 - Téo é ladino: duas adagas e uma bomba de fumaça. O golpe que sai da fumaça tem vantagem: rola dois dados e fica com o maior.
+- Nanda, a bárbara, entra depois dos goblins. O machado é lento e forte, e a Fúria derruba quem está perto e aumenta o dano.
 - Raí entra na masmorra. Ele usa um arco de madeira, e a flecha de raízes prende: quem está preso apanha com vantagem.
 
 ## Controles
