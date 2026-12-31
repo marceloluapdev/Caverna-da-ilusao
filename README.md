@@ -10,7 +10,8 @@ Protótipo de um jogo de aventura 3D com classes e dados no estilo dos RPGs de m
 
 - Cada golpe rola um d20: 20 dobra o dano e 1 causa metade.
 - Na masmorra, um teste de Percepção decide se Téo percebe o perigo do baú.
-- Téo ataca com vantagem quando está invisível: rola dois dados e fica com o maior.
+- Juba é maga: magia de longe com o cajado e Bola de fogo.
+- Téo é ladino: duas adagas e uma bomba de fumaça. O golpe que sai da fumaça tem vantagem: rola dois dados e fica com o maior.
 - Raí entra na masmorra. Ele usa um arco de madeira, e a flecha de raízes prende: quem está preso apanha com vantagem.
 
 ## Controles
