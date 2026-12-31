@@ -9,6 +9,7 @@ Protótipo de um jogo de aventura 3D com classes e dados no estilo dos RPGs de m
 ## Regras
 
 - Cada golpe rola um d20: 20 dobra o dano e 1 causa metade.
+- Na masmorra, um teste de Percepção decide se Téo percebe o perigo do baú.
 - Téo ataca com vantagem quando está invisível: rola dois dados e fica com o maior.
 
 ## Controles
