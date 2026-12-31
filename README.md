@@ -11,7 +11,7 @@ Protótipo de um jogo de aventura 3D com classes e dados no estilo dos RPGs de m
 - Cada golpe rola um d20: 20 dobra o dano e 1 causa metade.
 - Na masmorra, um teste de Percepção decide se Téo percebe o perigo do baú.
 - Téo ataca com vantagem quando está invisível: rola dois dados e fica com o maior.
-- Raí entra na masmorra. O cipó dele lança sementes de espinho, e as raízes prendem: quem está preso apanha com vantagem.
+- Raí entra na masmorra. Ele usa um arco de madeira, e a flecha de raízes prende: quem está preso apanha com vantagem.
 
 ## Controles
 
