@@ -134,41 +134,49 @@ const CFG={
   rai:{vel:5.6,dano:1.2,alcance:14,espera:.5,especial:7,preso:3.2},
   inimigo:{vel:2.9,aviso:.62,bote:.42,descanso:1,impulso:9.5,perto:1.9,longe:3.6,gatilho:3,alcance:1.15},
 };
+// Quem fala: 0 Juba, 1 Téo, 2 Raí, 3 Nanda, 4 Avó, 5 Cida, 6 Bento, null narração
 const FALAS={
-  torre:[[null,'Meia-noite e dez. A última queda da noite.'],
-    [0,'Téo, dá para ver a cidade inteira daqui! Olha lá a rua da minha avó.'],
-    [1,'Eu só consigo olhar para a minha trava. Ela não fechou direito.'],
-    [0,'Relaxa. O bilheteiro conferiu.'],
-    [null,'Lá embaixo, o bilheteiro cochilava com a mão na alavanca.']],
-  intro:[[0,'Eu juro que pensei que tinha entrado na montanha-russa.'],
-    [1,'Quem sabe, numa montanha-russa, a gente ainda estaria no nosso mundo.'],
-    [0,'Cadê os outros? Éramos seis naquela cadeira.'],
-    [1,'Não sei. Mas este lugar é igual ao mapa da nossa campanha de RPG. Até o lampião apagado.'],
-    [0,'Então eu sou maga, você é ladino, e aquilo ali vindo comer a luz é problema nosso.']],
-  ondas:[[0,'Traga-Lumes! Quando eles se abaixarem, esquive.'],
+  torre:[[6,'Só mais uma vez! É a última, eu juro!'],
+    [5,'Você jurou nas outras três, Bento.'],
+    [0,'Dá para ver a rua da minha avó daqui de cima.'],
+    [1,'Gente, a minha trava não fechou direito.'],
+    [2,'Avisa o bilheteiro.'],
+    [3,'Avisar como? A gente já subiu.']],
+  intro:[[null,'Silêncio. Grama. Um céu que não é o da cidade.'],
+    [1,'Juba. Juba, acorda.',1], // o terceiro valor diz quem se levanta
+    [0,'Ai. Isso aqui não era uma montanha-russa?',0],
+    [1,'Era uma torre. A trava abriu. Eu ouvi abrir.'],
+    [0,'Então desceu demais.'],
+    [1,'Cadê os outros quatro?'],
+    [0,'Não sei. Mas aquilo ali está vindo comer a luz.']],
+  ondas:[[0,'Quando eles se abaixarem, esquive!'],
     [1,'Depois do terceiro golpe, chama quem está de fora. A ordem de entrada muda o combo.'],
     [0,'O lampião está puxando a luz de volta. Falta pouco!']],
-  fim:[[null,'O lampião acendeu. No fundo da ilha, a boca da caverna respondeu.'],
-    [1,'No meu mapa, a primeira masmorra começa ali.'],
-    [0,'E o próximo lampião fica lá embaixo. Vamos.']],
-  encontro:[[2,'Juba? Téo? Achei que só eu tinha caído aqui.'],
-    [0,'Raí! Você está vivo!'],
-    [2,'Estou. Eu acho. Acordei com um arco de madeira e a roupa da minha ficha.'],
-    [1,'Ranger. Era a sua classe na campanha.'],
-    [2,'A flecha comum acerta de longe. A outra cria raízes e segura quem estiver perto. Faltam três dos nossos.']],
-  nanda:[[3,'Parem aí! Ah. São vocês.'],
-    [1,'Nanda! De onde saiu esse machado?'],
-    [3,'Da minha ficha de bárbara. Acordei no escuro e segui o barulho das panelas.'],
-    [2,'Vem com a gente. Ainda faltam a Cida e o Bento.']],
+  fim:[[null,'O lampião acendeu. No fundo da ilha, uma caverna se abriu.'],
+    [1,'Bonita a capa.'],
+    [0,'Eu deixei essa capa em casa.']],
+  porta:[[0,'Engraçado, na mesa você sempre me mandava na frente.'],
+    [1,'Mudei a ficha na última campanha. Vem atrás de mim.']],
+  encontro:[[1,'Pronto, chegou o capitão. Agora tem plano.'],
+    [2,'Larguei o cargo. Era muita reunião.'],
+    [0,'Raí! Você viu os outros?'],
+    [2,'Só ouvi. Tem alguém batendo panela lá embaixo.']],
+  nanda:[[3,'Oito, nove, dez. Pronto, agora posso bater.'],
+    [2,'Ela está contando. Isso é novo.'],
+    [3,'Ah, são vocês. O relógio de alguém funciona? O meu parou à meia-noite e dez.'],
+    [1,'O meu também. Na mesma hora.'],
+    [2,'Faltam a Cida e o Bento. Vem com a gente.']],
   lembranca:[[null,'O lampião acende. Dentro da luz há uma cozinha que Juba conhece.'],
     [4,'Juliana, leva a capa. Vai chover.'],
     [0,'Para, vó! Eu não sou mais criança. Me deixa em paz!'],
     [null,'A porta bateu. A avó ficou parada, com a capa amarela nas mãos.']],
-  radio:[[0,'Eu não levei a capa. Eu saí sem ela.'],
-    [1,'Juba, você está usando a capa.'],
+  radio:[[0,'A capa ficou com ela. Eu nem me despedi.'],
     [null,'Num canto da sala, um rádio velho chia sozinho.'],
     [4,'Juliana, se você me escuta: eu nunca fiquei brava, minha filha.'],
-    [0,'Vó? Por que ela fala como se eu não pudesse responder?']],
+    [0,'Vó? Eu estou aqui!'],
+    [null,'O rádio estalou e ficou mudo.'],
+    [2,'Acho que a lição de hoje é...'],
+    [1,'Agora não, Raí.']],
 };
 
 /* ============ Utilidades ============ */
@@ -577,10 +585,10 @@ class Heroi{
     const nd=this.caido>0,dash=this.dash>0,a=this.act;
     // quadril, inclinação e rolagem do tronco vêm de molas
     const inc=this.incl.up(nd?.75:dash?.85:run*.2+(a?.08:0),dt),rol=this.rola.up(clamp(-giro*.035*run,-.3,.3),dt);
-    const ag=this.agacha.up(nd?.5:dash?.32:a?.1:0,dt);
+    const ag=this.agacha.up(this.deita>0&&this.deita<1?.55*sin(this.deita*PI):nd?.5:dash?.32:a?.1:0,dt);
     const bob=cos(this.fase*PI*4)*.055*w*esc,resp=sin(t*2.1)*.012*(1-w),pulo=this.comemora?abs(sin(t*6))*.16:this.act?.tipo=='salto'?sin(clamp(this.act.t/this.act.dur/.52)*PI)*.75:0;
     const qy=m.quadril*(1-ag)-.03*w+bob+resp+pulo,bal=sin(this.fase*PI*2)*.03*w;
-    this.raiz.position.copy(this.pos);this.raiz.rotation.y=this.yaw;
+    this.raiz.position.copy(this.pos);if(this.deita>0&&this.acorda){this.deita=max(0,this.deita-dt/1.3);this.yaw=turn(this.yaw,this.yawF,3,dt)}const dt2=smooth(this.deita||0);this.raiz.rotation.set(-PI/2*.96*dt2,this.yaw,0,'YXZ');this.raiz.position.y+=.13*dt2;
     // golpe: progresso, torção e mãos
     let tw=-cos(this.fase*PI*2)*.2*w,k=a?a.t/a.dur:0,mao=[null,null],dir=null;
     if(a?.tipo=='arremesso'){const c=smooth(k/.32),r=smooth((k-.32)/.16),f=smooth((k-.62)/.38);tw=lerp(lerp(0,-.75,c),.6,r)*(1-f);
@@ -629,7 +637,7 @@ class Heroi{
       s.rotation.x=a1.up(pano?clamp(vz*.16,-.2,1.25)*(q==2?.35:1)-inc+sin(t*7+q)*.09*run+.06:-vz*.05-bob*3,dt);
       s.rotation.z=b1.up(clamp(giro*.05,-.5,.5)+bal*2+(pano?sin(t*1.6+q)*.05:0),dt)});
     // piscar
-    this.pisca-=dt;if(this.pisca<0)this.pisca=2+random()*3;m.olhos.scale.y=nd?.15:this.pisca<.12?.1:1;
+    this.pisca-=dt;if(this.pisca<0)this.pisca=2+random()*3;m.olhos.scale.y=nd||this.deita>.55?.15:this.pisca<.12?.1:1;
     const u=m.mat.uni;u.uGhost.value=damp(u.uGhost.value,this.sumido>0?.6:0,9,dt);u.uFlash.value=damp(u.uFlash.value,0,10,dt);
     const inteiro=u.uGhost.value<.3;for(const c of this.cont)c.visible=inteiro;
     this.raiz.visible=this.no&&!(this.inv>0&&!dash&&!this.sumido&&this.vida>0&&sin(t*45)>.3);
@@ -858,8 +866,8 @@ const PORTAS=[{x:0,z:-9,v:0},{x:9,z:-16,v:1},{x:13,z:-16,v:1},{x:22,z:-24,v:0},{
 const solido=(i,j)=>{const k=i+','+j;return !livre.has(k)||PORTAS.some(p=>p.fechada&&p.casas.includes(k))};
 const LAMP2={x:22,z:-41},BAU={x:27,z:-20},obstM=[],espinhos={g:null,k:0};
 const SALAS=[null,
-  {area:2,dentro:p=>p.z<-10.6,entra:0,sai:1,volta:[0,-7],meta:'Goblins',ondas:[['goblin','goblin','goblin'],['goblin','goblin','goblin']],fala:[1,'Goblins com panela na cabeça. Eu escrevi isso às três da manhã, desculpa.']},
-  {area:4,dentro:p=>p.x>14.6,entra:2,sai:3,volta:[11,-16],meta:'Esqueletos',ondas:[['esqueleto','esqueleto','atirador'],['esqueleto','atirador']],fala:[0,'Eles usam boné de bilheteiro. Isso também estava na campanha?']},
+  {area:2,dentro:p=>p.z<-10.6,entra:0,sai:1,volta:[0,-7],meta:'Goblins',ondas:[['goblin','goblin','goblin'],['goblin','goblin','goblin']],fala:[[null,'Goblin: “Hoje é a sua vez de vigiar o baú.” “Eu não. Ele fica me olhando.”'],[1,'Goblins com panela na cabeça. Eu escrevi isso às três da manhã, desculpa.']]},
+  {area:4,dentro:p=>p.x>14.6,entra:2,sai:3,volta:[11,-16],meta:'Esqueletos',ondas:[['esqueleto','esqueleto','atirador'],['esqueleto','atirador']],fala:[[3,'Golpe Supremo da Montanha Que Desaba Sobre os...'],[2,'Nanda, eles já chegaram.'],[0,'Por que eles usam quepe de bilheteiro?']]},
   {area:6,dentro:p=>p.z<-29.6,entra:4,sai:-1,volta:[22,-26],meta:'Rainha Traga-Lume',ondas:[['rainha','goblin','goblin']],fala:[1,'Uma rainha! Ela engoliu o lampião inteiro.']},
 ];
 const bauFalso=new T.Group();
@@ -972,7 +980,9 @@ function masmorra(sala=1,volta){ // entra na masmorra, ou volta para a porta de 
 function nasceNaSala(l,area){const [a,b,c,d]=AREAS[area],h=ativo();l.forEach(t=>{let x,z,n=0;do{x=lerp(a+1.5,b-1.5,random());z=lerp(c+1.5,d-1.5,random())}while(n++<40&&(hypot(x-h.pos.x,z-h.pos.z)<5||obst.some(o=>hypot(o.x-x,o.z-z)<o.r+.8)));
   if(t=='rainha'){jogo.ini.push(new Traga(22,-36,{rainha:1,s:1.75,vida:55,cfg:{...CFG.inimigo,vel:2.7,aviso:.75,bote:.5,descanso:1.2,impulso:11,perto:3,longe:4.6,gatilho:4.6,alcance:2}}))}else jogo.ini.push(new Bipede(t,x,z))})}
 function roteiro(dt){
-  if(zona==0){if(hypot(ativo().pos.x+11.6,ativo().pos.z+9.2)<3.4&&!jogo.indo){jogo.indo=true;som.lume();escurece(()=>{jogo.indo=false;masmorra()})}return}
+  if(zona==0){if(hypot(ativo().pos.x+11.6,ativo().pos.z+9.2)<3.4&&!jogo.indo){jogo.indo=true;som.lume();limpa();$('say').hidden=true;$('team').hidden=$('goal').hidden=true;jogo.cena='porta';jogo.fase='conversa';cam.yaw=-.7;cam.alvo.set(-12,1+H(-12,-6.4),-6.4);
+    [[-11.55,-6.7,-.9],[-12.55,-6.3,.35]].forEach(([x,z,y],i)=>{const q=herois[1-i];q.act=null;q.caido=0;q.vida=max(1,q.vida);q.sumido=0;q.vel.set(0,0,0);q.pos.set(x,H(x,z),z);q.yaw=y});
+    conversa(FALAS.porta,()=>escurece(()=>{jogo.indo=false;jogo.cena=0;masmorra()}))}return}
   const h=ativo(),S=SALAS[jogo.sala];
   // armadilha de espinhos: sobe em ciclos, treme antes de subir
   const c=tempo.value%2.8,y=c<1.5?-.72:c<1.8?-.55+sin(tempo.value*70)*.03:c<2.6?0:-.72;espinhos.k=damp(espinhos.k,y,c<1.8?14:34,dt);espinhos.g.position.y=espinhos.k;
@@ -1098,6 +1108,7 @@ function upRolo(real){const r=jogo.rolo;if(!r)return;r.t+=real;const ds=document
     $('rolo').querySelector('b').textContent=r.n==20?'20! Força máxima':r.n==1?'1... Saiu fraco':r.n>9?`${r.n}: especial forte`:`${r.n}: especial normal`;r.n==20?som.critico():som.nota(520,.2,'triangle',.1,780)}
   if(r.t>1.35){jogo.rolo=null;$('rolo').hidden=true;if(jogo.fase!='luta')return;if(r.turma<0){especialDado(ativo(),forca(r.n));if(r.n==20)carrega(1);if(r.n==1)carrega(.5)}else iniciaTurma(r.turma,forca(r.n))}}
 function especialDado(h,f){const e=valeAlvo(jogo.foco)?jogo.foco:mira(h,30);if(h.sumido>0){h.sumido=0;h.espE=h.cfg.especial}h.inv=max(h.inv,1.6);mostraTexto(['Chuva de fogo!','Dança das adagas!','Floresta viva!','Racha-chão!'][h.i]);
+  if(h.i==0&&!jogo.vela){jogo.vela=true;fala([0,'Era para acender uma vela. Uma.'],3.5)}
   if(h.i==0){gesto(h);for(let i=0;i<12;i++)depois(.25+i*.11,()=>{const l=vivos(),q=l[i%max(1,l.length)];const p=q?q.pos:h.pos;meteoro(p.x+(random()-.5),p.z+(random()-.5),1.6*f,2)})}
   if(h.i==1){solta(h.pos.x,1,h.pos.z,'#6a6472',30,6,.3,.9,-1);const l=vivos(),n=max(5,l.length);for(let i=0;i<n;i++)depois(.1+i*.17,()=>{const v=vivos(),q=v[i%max(1,v.length)];if(!q||h!=ativo())return;chega(h,q,1.3);gesto(h);h.inv=.6;fere(q,2.6*f,{fura:true});solta(q.pos.x,1,q.pos.z,'#5df2dc',12,6,.1,.4);treme(.12)})}
   if(h.i==2){gesto(h);depois(.25,()=>{for(const q of vivos()){fere(q,2*f);if(valeAlvo(q))prende(q,1.1*f);anelFx(q.pos.x,q.pos.z,1,BROTO,'#7a4a25')}treme(.3);som.surge()})}
@@ -1248,7 +1259,7 @@ addEventListener('blur',limpa);
 
 /* ============ Interface e história ============ */
 const IC={machado:'<path d="M5 21L15 7M12 4c4-2 8 0 9 5-3 0-5 1-7 3z"/>',furia:'<path d="M12 2l2 6 6-3-3 6 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-6 6 3z"/>',cajado:'<path d="M5 21L15 9M17 3l3 3-3 4-3-3zM8 4v3M6.500 5.500h3M20 13v3M18.500 14.500h3"/>',adaga:'<path d="M4 20l4-4M6 12l6 6M9 15L19 5V3h-2L7 13M20 20l-4-4M15 19l4-4"/>',fogo:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-9z"/>',fumaca:'<path d="M7 18a4 4 0 010-8 5 5 0 019-2 4 4 0 011 10zM5 21h9M17 21h2"/>',arco:'<path d="M7 3c10 3 14 7 14 14M7 3l14 14M3 21L15 9M3 21v-4M3 21h4M15 9h-3M15 9v3"/>',raiz:'<path d="M12 3v8M12 11c0 5-6 3-7 10M12 11c0 5 6 3 7 10M12 11v10M12 6c3 0 4-2 4-3-3 0-4 1-4 3"/>'};
-let retratos=['',''];
+let retratos=['',''],passeioFotos=[];
 const DADO='<svg class="dado" viewBox="0 0 100 100"><path d="M50 4L90 27V73L50 96L10 73V27Z"/><path class="f" d="M50 18L79 68H21Z"/><path d="M50 18V4M50 18L10 27M50 18L90 27M79 68L90 27M79 68L90 73M79 68L50 96M21 68L10 27M21 68L10 73M21 68L50 96" fill="none"/><text x="50" y="60">20</text></svg>';
 function pad(){ // retratos para trocar, dado e sequências da turma
   const o=[1,2,3].map(k=>herois[(jogo.atv+k)%4]).filter(h=>h.no);
@@ -1260,21 +1271,21 @@ function hud(){
   $('goal').textContent=jogo.meta||`Luz do lampião ${jogo.luz}/${total}`;
   const t=jogo.atv;$('icS').innerHTML=[IC.fogo,IC.fumaca,IC.raiz,IC.furia][t];$('lbS').textContent=['Fogo','Fumaça','Raízes','Fúria'][t];pad();
 }
-function poe([q,txt],tip){const s=$('say');s.hidden=false;s.className=tip?'tip':'';s.querySelector('img').hidden=q==null;if(q!=null)s.querySelector('img').src=retratos[q];s.querySelector('b').textContent=q==null?'':['Juba','Téo','Raí','Nanda','Avó'][q];s.querySelector('p').textContent=txt}
-function conversa(l,fim){$('combo').hidden=$('aviso').hidden=true;jogo.fila={l:[...l],fim};$('pad').hidden=true;avanca()}
-function avanca(){const f=jogo.fila;if(!f)return;const p=f.l.shift();if(p)poe(p);else{jogo.fila=null;$('say').hidden=true;$('pad').hidden=false;f.fim()}}
-function fala(p,t=4){poe(p,true);jogo.tFala=t}
+function poe([q,txt],tip){const s=$('say');s.hidden=false;s.className=tip?'tip':'';s.querySelector('img').hidden=q==null;if(q!=null)s.querySelector('img').src=zona==3&&passeioFotos[q]||retratos[q];s.querySelector('b').textContent=q==null?'':['Juba','Téo','Raí','Nanda','Avó','Cida','Bento'][q];s.querySelector('p').textContent=txt}
+function conversa(l,fim){jogo.prox=[];$('combo').hidden=$('aviso').hidden=true;jogo.fila={l:[...l],fim};$('pad').hidden=true;avanca()}
+function avanca(){const f=jogo.fila;if(!f)return;const p=f.l.shift();if(p){poe(p);if(p[2]!=null)herois[p[2]].acorda=true}else{herois.forEach(h=>h.deita=0);jogo.fila=null;$('say').hidden=true;$('pad').hidden=false;f.fim()}}
+function fala(p,t=4,...prox){if(Array.isArray(p[0])){prox=p.slice(1);p=p[0];t=3.4}jogo.prox=prox;poe(p,true);jogo.tFala=t}
 $('say').addEventListener('click',avanca);
 
 function limpaCena(){jogo.agenda.length=0;jogo.rolo=jogo.turma=jogo.foco=null;caem.forEach(c=>scene.remove(c.m));caem.length=0;zeraCombo();for(const i of['rolo','vez','aviso'])$(i).hidden=true;for(const l of[flechas,raizes]){l.forEach(o=>scene.remove(o.m));l.length=0}ossos.forEach(o=>scene.remove(o.m));ossos.length=0;jogo.ini.forEach(e=>e.tira());jogo.tiros.forEach(s=>scene.remove(s.m));jogo.lumes.forEach(l=>scene.remove(l.m));if(jogo.peao)scene.remove(jogo.peao.m);jogo.ini=[];jogo.tiros=[];jogo.lumes=[];jogo.peao=null}
 function prepara(onda){limpaCena();capaJuba(true);herois[2].no=herois[3].no=false;$('team').hidden=$('goal').hidden=false;$('pad').hidden=false;jogo.fila=null;$('say').hidden=true;jogo.onda=onda;jogo.luz=CFG.ondas.slice(0,onda).reduce((a,b)=>a+b,0);jogo.atv=0;
-  herois.forEach((h,i)=>{h.pos.set(i?1.5:-.9,0,i?6.4:5.2);h.pos.y=H(h.pos.x,h.pos.z);h.vel.set(0,0,0);Object.assign(h,{yaw:PI,vida:CFG.vidaHeroi,caido:0,sumido:0,act:null,espA:0,espE:0,espD:0,inv:0,comemora:0,dash:0,escudo:0,furia:0})});
+  herois.forEach((h,i)=>{h.pos.set(i?1.5:-.9,0,i?6.4:5.2);h.pos.y=H(h.pos.x,h.pos.z);h.vel.set(0,0,0);Object.assign(h,{yaw:PI,vida:CFG.vidaHeroi,caido:0,sumido:0,act:null,espA:0,espE:0,espD:0,inv:0,comemora:0,dash:0,escudo:0,furia:0,deita:0})});
   cam.yaw=0;cam.pitch=.36;$('title').hidden=$('end').hidden=true;$('hud').hidden=false;hud()}
 function solteOnda(){jogo.fase='luta';jogo.espera=0;if(jogo.onda==0||cam.modo==0)cam.yaw=0;const n=CFG.ondas[jogo.onda],h=ativo(),b=atan2(-h.pos.x,-h.pos.z);
   for(let i=0;i<n;i++){const a=b+(i-(n-1)/2)*.85,r=8+random()*2,p=V(sin(a)*r*.8,0,cos(a)*r*.8);colide(p,.9);jogo.ini.push(new Traga(p.x,p.z))}
   fala(FALAS.ondas[jogo.onda],4.5)}
 function posa(){herois.forEach((h,i)=>{h.pos.set(i?.9:-.3,0,i?6.2:5.4);h.pos.y=H(h.pos.x,h.pos.z);h.vel.set(0,0,0);h.yaw=PI*(i?.9:.74);h.act=null;h.dash=0})} // lado a lado para conversar
-function comeca(onda=0,semIntro,caiu){if(!semIntro&&!caiu)return abertura();mudaZona(0);jogo.explora=false;jogo.luta=null;jogo.meta='';prepara(onda);if(semIntro)solteOnda();else{posa();jogo.fase='conversa';conversa(FALAS.intro,solteOnda)}}
+function comeca(onda=0,semIntro,caiu){if(!semIntro&&!caiu)return abertura();mudaZona(0);jogo.explora=false;jogo.luta=null;jogo.meta='';prepara(onda);if(semIntro)solteOnda();else{posa();herois.slice(0,2).forEach((h,i)=>{h.deita=1;h.acorda=false;h.yawF=h.yaw;h.yaw=h.yaw0=PI*.82+(innerHeight>innerWidth?(i?.55:-.5):i?1.9:-1.5)});cam.yaw=PI*.82;cam.alvo.set(.3,H(.3,5.8)+.3,5.8);jogo.fase='conversa';$('team').hidden=$('goal').hidden=true;conversa(FALAS.intro,()=>{$('team').hidden=$('goal').hidden=false;solteOnda()})}}
 function perdeu(){jogo.fase='fim';limpa();jogo.turma=jogo.rolo=null;$('rolo').hidden=$('vez').hidden=true;zeraCombo();$('say').hidden=true;setTimeout(()=>{$('hud').hidden=true;const e=$('end');e.hidden=false;e.querySelector('h2').textContent='A luz apagou';e.querySelector('p').textContent='Quando um Traga-Lume se abaixar e piscar, esquive para o lado. Troque de herói antes de ficar sem vida: quem descansa se recupera.';$('again').textContent='Tentar de novo';jogo.voltar=()=>zona==1?masmorra(jogo.sala,true):comeca(jogo.onda,true)},1300)}
 function venceu(){jogo.fase='vitoria';limpa();herois.forEach(h=>{h.vida=max(h.vida,1);h.caido=0;h.sumido=0;h.comemora=1});hud();som.lume();
   setTimeout(()=>{herois.forEach(h=>h.comemora=0);posa();cam.yaw=PI*.7;cam.alvo.set(.3,1,5.8);jogo.fase='conversa';conversa(FALAS.fim,()=>{cam.yaw=0;jogo.explora=true;jogo.meta='Entre na caverna';jogo.fase='luta';hud()})},2600)}
@@ -1310,7 +1321,7 @@ function atualiza(dt){
   if(luta&&jogo.explora){roteiro(dt);bauzinho()}
   else if(luta&&!jogo.ini.length&&!jogo.lumes.length){jogo.espera+=dt;if(jogo.espera>1.1){if(++jogo.onda<CFG.ondas.length)solteOnda();else venceu()}}
   if(zona==3)noParque(dt);
-  if(jogo.tFala>0&&(jogo.tFala-=dt)<=0&&!jogo.fila)$('say').hidden=true;
+  if(jogo.tFala>0&&(jogo.tFala-=dt)<=0&&!jogo.fila){if(jogo.prox?.length&&jogo.fase=='luta')fala(jogo.prox);else $('say').hidden=true}
 }
 function desenhaCena(dt,real){
   herois.forEach(h=>h.anima(dt));for(const h of noBanco)if(h.figura){if(zona==3)h.anima(dt);else h.raiz.visible=false}let nT=0;jogo.ini.forEach(e=>e.anima(dt,e instanceof Traga?nT++:0));pataA.count=pataB.count=nT*PATAS;upOssos(dt);upFlechas(dt);seta(dt);pataA.instanceMatrix.needsUpdate=pataB.instanceMatrix.needsUpdate=true;upFx(dt);upDados(dt);
@@ -1323,7 +1334,9 @@ function desenhaCena(dt,real){
   const ret=innerHeight>innerWidth,f=h.frente;let dist=ret?8.6:7.2,ax=h.pos.x,ay=h.pos.y+1.25,az=h.pos.z,pit=cam.pitch;
   if(cam.modo==0&&jogo.fase!='titulo'){if(zona==1)ax=h.pos.x;pit=.98;dist=ret?13:12.5;az-=ret?1:1.6}
   if(jogo.fase=='titulo'){cam.yaw=.12+sin(tempo.value*.12)*.22;pit=.09;dist=ret?6.2:5.2;ax=ret?.3:-2;ay=(ret?.35:.75);az=5.7}
-  if(jogo.fase=='conversa'&&!zona){pit=.1;dist=ret?5.8:5;ax=.3;az=5.8;ay=h.pos.y+(ret?.7:.85);cam.yaw=damp(cam.yaw,PI*.82,2.2,real)}
+  const chao=max(herois[0].deita||0,herois[1].deita||0);
+  if(jogo.fase=='conversa'&&jogo.cena=='porta'){pit=.14;dist=ret?5.6:4.8;ax=-12;az=-6.4;ay=H(-12,-6.4)+(ret?.75:.7);cam.yaw=damp(cam.yaw,-.45,2,real)}
+  else if(jogo.fase=='conversa'&&!zona){pit=lerp(.1,.62,chao);dist=ret?5.8:lerp(5,4.4,chao);ax=.3;az=5.8;ay=h.pos.y+(ret?.7:.85)*(1-.75*chao);cam.yaw=damp(cam.yaw,PI*.82,2.2,real)}
   if(jogo.fase=='conversa'&&zona==1){pit=.2;dist=ret?6.2:5.2;if(jogo.cena=='encontro'){ax=-.3;az=1.8}else if(jogo.cena=='nanda'){ax=-.15;az=-17.2}else{ax=21.8;az=-37.5}dist+=ret?(jogo.cena==1?1.7:1.9):-1.2;ay=ret?.8:.95;cam.yaw=damp(cam.yaw,.25,2,real)}
   if(zona==3){const q=jogo.queda>.55;pit=q?.75:lerp(.02,.42,clamp((jogo.gy-6)/24));dist=ret?11.8:6.4;ax=0;az=2;ay=jogo.gy+(ret?.35:-.1);cam.yaw=damp(cam.yaw,q?.1:-.1,.9,real)}
   if(zona==2){pit=.2;dist=ret?8.6:6.6;ax=.4;ay=1.15;az=-.9;cam.yaw=damp(cam.yaw,.28,.5,real)}
@@ -1351,7 +1364,9 @@ addEventListener('resize',tamanho);
 function fazRetratos(){ // fotos do rosto tiradas do próprio modelo 3D
   const s=new T.Scene();s.background=new T.Color('#7cc4bd');const a=new T.DirectionalLight(0xffffff,3);a.position.set(1,2,3);s.add(a,new T.HemisphereLight(0xffffff,0xb08080,1.8));
   const c=new T.PerspectiveCamera(28,1,.1,20);renderer.setPixelRatio(1);renderer.setSize(144,144,false);
-  retratos=herois.map(h=>{h.anima(.016);h.raiz.visible=true;s.add(h.raiz);h.raiz.position.set(0,0,0);h.raiz.rotation.y=0;h.m.arma.visible=false;const y=h.m.quadril+h.m.cabY+.2;c.position.set(.42,y+.02,1.02);c.lookAt(0,y,0);renderer.render(s,c);const u=canvas.toDataURL('image/png');scene.add(h.raiz);return u});
+  const foto=h=>{h.anima(.016);h.raiz.visible=true;s.add(h.raiz);h.raiz.position.set(0,0,0);h.raiz.rotation.y=0;h.m.arma.visible=false;const y=h.m.quadril+h.m.cabY+.2;c.position.set(.42,y+.02,1.02);c.lookAt(0,y,0);renderer.render(s,c);const u=canvas.toDataURL('image/png');scene.add(h.raiz);return u};retratos=herois.map(foto);
+  for(const h of noBanco){h.m.traje?.forEach(x=>x.visible=false);h.sentado=false;passeioFotos[h.i>3?h.i+1:h.i]=foto(h);if(h.figura){h.sentado=true;h.raiz.visible=false}}
+
   avo.position.set(0,0,0);avo.rotation.y=0;s.add(avo);c.position.set(.36,1.48,1.05);c.lookAt(0,1.46,.03);renderer.render(s,c);retratos[4]=canvas.toDataURL('image/png');lemb.add(avo);avo.position.set(-1.1,0,0);avo.rotation.y=1;
 }
 let ant=0;
