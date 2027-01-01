@@ -396,6 +396,7 @@ const som={ac:null,on:true,
   esquiva(){this.nota(500,.14,'sine',.08,180)},troca(){this.nota(440,.1,'triangle',.1);this.nota(660,.14,'triangle',.1,660,.08)}};
 
 /* ============ Cinemática inversa: braço ou perna de dois ossos ============ */
+const _inv=new T.Matrix4(),_poloL=V();
 const BAIXO=V(0,-1,0),_d=V(),_k=V(),_p=V(),_f=V();
 function resolve(a,alvo,l1,l2,polo,sup,inf){ // sup e inf recebem posição e rotação
   _d.subVectors(alvo,a);let d=_d.length()||.001;_d.divideScalar(d);d=clamp(d,abs(l1-l2)+.01,l1+l2-.004);
@@ -536,6 +537,28 @@ function modeloNanda(){ // bárbara: peles, couro cru, pintura de guerra e macha
     m.arma=osso(t,[[cil(.017,.019,1.15,8),MAD,[0,.28,0]],...[-.06,0,.06,.3,.35].map(y=>[anel(.019,.006),COURO2,[0,y,0],[PI/2,0,0]]),[caixa(.06,.13,.06,.015),'#6d7578',[0,.76,0]],[lam(),'#a9b2b5',[0,.76,0]],[new T.ConeGeometry(.026,.13,4),'#8b9497',[-.09,.76,0],[0,0,PI/2]],[new T.ConeGeometry(.022,.09,6),'#8b9497',[0,.88,0]],[esf(7),METAL,[0,-.31,0],[0,0,0],.026],[caixa(.03,.09,.01,.004),tinta,[.008,.58,0]]],M);
   };return m;
 }
+// Acordar no chão: poses em sequência. O pé esquerdo fica plantado e o corpo sobe por cima dele.
+// t, quadril y e z, tronco inclina e rola, cabeça x e y, pé esq. y z ângulo, pé dir. y z ângulo
+const LEVANTA=[
+  [0,   .13,-.42, -1.5,0,    .05,.4,  .085,.27,-1.1, .085,.29,-1.15],
+  [.1,  .13,-.42, -1.45,.02, .3,.15,  .085,.25,-1,   .085,.29,-1.15],
+  [.32, .14,-.42, -.38,.06,  .3,-.15, .085,.04,0,    .085,.27,-1],
+  [.4,  .14,-.42, -.1,.03,   .4,.25,  .085,.05,0,    .085,.27,-1],
+  [.52, .14,-.42, .02,-.02,  .25,-.3, .085,.05,0,    .085,.25,-.9],
+  [.64, .31,-.32, .62,-.05,  -.1,-.1, .085,.05,0,    .14,-.22,.5],
+  [.74, .46,-.24, .44,-.03,  -.15,.1, .085,.05,0,    .13,-.58,.95],
+  [.88, .7,-.1,   .42,.03,   -.2,.1,  .085,.05,0,    .17,-.3,.5],
+  [1,   .84,0,    0,0,       0,0,     .085,.05,0,    .085,-.05,0]];
+// mãos: [t, esquerda, direita]; 1 no fim quer dizer posição presa ao tronco, sem ele é posição no chão
+const MAOS_LEV=[ // Juba se apoia no cajado; Téo ajeita a nuca e empurra o joelho
+  [[0,[.42,.06,-.75],[-.44,.07,-.6]],[.14,[.4,.05,-.72],[-.42,.07,-.55]],[.32,[.34,.05,-.68],[-.4,.07,-.4]],[.41,[.07,.72,.19,1],[-.38,.08,-.3]],[.5,[.07,.71,.19,1],[-.38,.1,-.25]],[.63,[.16,.45,-.02],[-.36,.56,-.02]],[.75,[.13,.5,.02],[-.34,.72,.04]],[.9,[.16,.62,.06],[-.33,.8,.07]],[1,null,null]],
+  [[0,[.5,.06,-.95],[-.26,.3,.13,1]],[.14,[.46,.05,-.85],[-.3,.2,.1,1]],[.32,[.34,.05,-.7],[-.36,.05,-.7]],[.41,[.32,.05,-.64],[-.1,.56,-.13,1]],[.51,[.3,.06,-.6],[-.1,.55,-.13,1]],[.57,[.24,.28,-.3],[-.46,.42,.14,1]],[.63,[.12,.47,.0],[-.3,.06,-.12]],[.75,[.11,.5,.02],[-.28,.3,-.1]],[.88,[.13,.56,.04],[-.28,.5,.0]],[1,null,null]]];
+const CAJ_LEV=[[0,V(-.45,.03,-.9)],[.4,V(-.6,.06,-.8)],[.5,V(-.5,.35,-.6)],[.63,V(-.04,1,.06)],[1,V(-.02,1,.04)]];
+function curva(K,u){ // curva suave que passa por todas as poses sem parar em cada uma
+  let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],q=clamp((u-a[0])/h),p=K[i-1],n=K[i+2];
+  return a.map((v,j)=>{if(!j)return u;const d=(b[j]-v)/h,d0=p?(v-p[j])/(a[0]-p[0]):0,d1=n?(n[j]-b[j])/(n[0]-b[0]):0,m0=d0*d>0?2*d0*d/(d0+d):0,m1=d1*d>0?2*d1*d/(d1+d):0,q2=q*q,q3=q2*q;
+    return v*(2*q3-3*q2+1)+m0*h*(q3-2*q2+q)+b[j]*(3*q2-2*q3)+m1*h*(q3-q2)})}
+const trecho=(K,u)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;return [K[i],K[i+1],smooth((u-K[i][0])/(K[i+1][0]-K[i][0]))]};
 // Roupa de passeio: é assim que a turma estava no parque
 const barraRoupa=(cor,l=1)=>tubo([[.15*l,.02],[.163*l,-.08],[.17*l,-.17],[.16*l,-.175],[.13*l,-.04]],cor,.8);
 const moletom=(cor,esc,l=1)=>[barraRoupa(cor,l),cinta(.166*l,.011,-.165,esc,0,0,.8),[torno([[.07,0],[.115,.015],[.125,.055],[.09,.075]],16),cor,[0,.475,-.015],[.15,0,0]],[esf(12),cor,[0,.45,-.125],[.6,0,0],[.115,.09,.06]],[caixa(.2*l,.1,.02,.01),esc,[0,-.02,.118*l],[-.05,0,0]],...[1,-1].map(q=>[cap(.005,.1),LINHO,[q*.035,.4,.128],[-.2,0,q*.08]])];
@@ -585,10 +608,10 @@ class Heroi{
     const nd=this.caido>0,dash=this.dash>0,a=this.act;
     // quadril, inclinação e rolagem do tronco vêm de molas
     const inc=this.incl.up(nd?.75:dash?.85:run*.2+(a?.08:0),dt),rol=this.rola.up(clamp(-giro*.035*run,-.3,.3),dt);
-    const ag=this.agacha.up(this.deita>0&&this.deita<1?.55*sin(this.deita*PI):nd?.5:dash?.32:a?.1:0,dt);
+    const ag=this.agacha.up(nd?.5:dash?.32:a?.1:0,dt);
     const bob=cos(this.fase*PI*4)*.055*w*esc,resp=sin(t*2.1)*.012*(1-w),pulo=this.comemora?abs(sin(t*6))*.16:this.act?.tipo=='salto'?sin(clamp(this.act.t/this.act.dur/.52)*PI)*.75:0;
     const qy=m.quadril*(1-ag)-.03*w+bob+resp+pulo,bal=sin(this.fase*PI*2)*.03*w;
-    this.raiz.position.copy(this.pos);if(this.deita>0&&this.acorda){this.deita=max(0,this.deita-dt/1.3);this.yaw=turn(this.yaw,this.yawF,3,dt)}const dt2=smooth(this.deita||0);this.raiz.rotation.set(-PI/2*.96*dt2,this.yaw,0,'YXZ');this.raiz.position.y+=.13*dt2;
+    this.raiz.position.copy(this.pos);let lev=null;if(this.deita>0){if(this.acorda)this.deita=max(0,this.deita-dt/(this.i?3.6:4.2)*(jogo.fase=='luta'?3:1));const u=1-this.deita,C=curva(LEVANTA,u);this.yaw=this.yaw0=this.yawD+wrap(this.yawF-this.yawD)*smooth((u-.55)/.42);lev={u,e:m.quadril/.84,y:C[1],z:C[2],p:C[3],r:C[4],hx:C[5],hy:C[6],pe:[[C[7],C[8],C[9]],[C[10],C[11],C[12]]]}}this.raiz.rotation.y=this.yaw;
     // golpe: progresso, torção e mãos
     let tw=-cos(this.fase*PI*2)*.2*w,k=a?a.t/a.dur:0,mao=[null,null],dir=null;
     if(a?.tipo=='arremesso'){const c=smooth(k/.32),r=smooth((k-.32)/.16),f=smooth((k-.62)/.38);tw=lerp(lerp(0,-.75,c),.6,r)*(1-f);
@@ -605,14 +628,15 @@ class Heroi{
     if(this.comemora){mao[0]=V(.4,m.ao+.45,.05);mao[1]=V(-.4,m.ao+.45,.05);dir=V(0,1,0)}
     if(this.sentado){const g=jogo.queda>.55;[1,-1].forEach((s,j)=>mao[j]=g?V(s*.36,m.ao+.42,.12+.06*sin(t*31+j)):V(s*.2,m.ao-.16,.36))}
     this.tw=damp(this.tw,tw,a?30:12,dt);
-    m.torso.position.set(bal,qy,0);m.torso.rotation.set(inc,this.tw,rol+bal*.8);
-    m.cabeca.rotation.set(-inc*.75+resp*3+(nd?.5:0),-this.tw*.7+sin(t*.7)*.12*(1-w)+(this.sentado?this.olha||0:0),-rol*.6);
+    m.torso.position.set(bal,qy,0);m.torso.rotation.set(inc,this.tw,rol+bal*.8);let hy=qy,hz=0;if(lev){hy=lerp(lev.y*lev.e,qy,smooth((lev.u-.9)/.1));hz=lev.z*lev.e;m.torso.position.set(0,hy+sin(t*1.6)*.006,hz);m.torso.rotation.set(lev.p,0,lev.r);m.torso.updateMatrix();_inv.copy(m.torso.matrix).invert()}
+    m.cabeca.rotation.set(-inc*.75+resp*3+(nd?.5:0),-this.tw*.7+sin(t*.7)*.12*(1-w)+(this.sentado?this.olha||0:0),-rol*.6);if(lev)m.cabeca.rotation.set(lev.hx,lev.hy,-lev.r);
     // braços
     [1,-1].forEach((s,j)=>{const p=(this.fase+(j?.5:0))%1,L=m.braco[0]+m.braco[1];
       const alvo=mao[j]||(nd?V(s*.28,.02,.42):V(s*(m.lo+.07+.05*run),m.ao-L*lerp(.9,.66,run)+resp*2,.07-cos(p*PI*2)*.36*w*esc+run*.1));
       if(j&&!mao[1]&&(!this.i||this.i==3)&&!nd)alvo.set(-m.lo-(this.i?.03:.12),m.ao-(this.i?.4:.3),.2-cos(p*PI*2)*.08*w);
+      if(lev){const [A,B,q]=trecho(MAOS_LEV[this.i],lev.u),P=k=>{const v=k[j+1];if(!v)return alvo.clone();const o=V(...v);if(v[3])return o;o.y=o.y<.2?o.y:o.y*lev.e;o.z*=lev.e;return o.applyMatrix4(_inv)};alvo.copy(P(A).lerp(P(B),q));if(!lev.u)this.maos[j].copy(alvo)}
       this.maos[j].x=damp(this.maos[j].x,alvo.x,a?34:16,dt);this.maos[j].y=damp(this.maos[j].y,alvo.y,a?34:16,dt);this.maos[j].z=damp(this.maos[j].z,alvo.z,a?34:16,dt);
-      const f=resolve(V(s*m.lo,m.ao-.05,0),this.maos[j],...m.braco,TRAS,...m.bracos[j]);
+      const f=resolve(V(s*m.lo,m.ao-.05,0),this.maos[j],...m.braco,lev?_poloL.set(s*1.1*min(1,(1-lev.u)*8),-.15,-.6).normalize():TRAS,...m.bracos[j]);
       if(j==(this.i==2?0:1))m.arma.position.copy(f);else if(m.arma2)m.arma2.position.copy(f)});
     // pernas: o pé planta no chão durante o apoio e procura o relevo
     const cy=cos(this.yaw),sy=sin(this.yaw),nx=vel>.1?vx/vel:0,nz=vel>.1?vz/vel:1;
@@ -621,9 +645,12 @@ class Heroi{
       if(vel>1.5&&p<duty&&this['pp'+j]>=duty){this.passo++;if(run>.7)solta(this.pos.x,this.pos.y+.05,this.pos.z,'#dcb98d',1,.8,.09,.35,1)}this['pp'+j]=p;
       const lx=s*(m.lq+(nd?.12:0))+nx*d*w,lz=nz*d*w+(1-w)*s*.05+(dash?-s*.2:0),gx=this.pos.x+lx*cy+lz*sy,gz=this.pos.z-lx*sy+lz*cy;
       const alvo=V(lx,max(H(gx,gz)-this.pos.y,-.25)+m.pe+al*w+pulo,lz);if(this.sentado)alvo.set(s*m.lq,qy-m.perna[1]*.9+(jogo.queda>.55?.2:0),m.perna[0]*.98+sin(t*1.8+j*2)*.05);
-      const f=resolve(V(s*m.lq+bal,qy-.02,0),alvo,...m.perna,FRENTE,...m.pernas[j]);
-      m.pes[j].position.copy(f);m.pes[j].rotation.x=inclP*w});
+      let polo=FRENTE;if(lev){const [y,z]=lev.pe[j],a=1-smooth((lev.u-.5)/.22);alvo.set(s*(m.lq+.05*(1-smooth((lev.u-.85)/.15))),y<.1?m.pe:y*lev.e,z*lev.e);polo=_poloL.set(s*.45*sin(clamp((lev.u-.1)/.75)*PI)*(j?1:.4),1.5*a,1).normalize()}
+      const f=resolve(V(s*m.lq+(lev?0:bal),hy-.02,hz),alvo,...m.perna,polo,...m.pernas[j]);
+      m.pes[j].position.copy(f);m.pes[j].rotation.x=lev?lev.pe[j][2]:inclP*w});
     // arma
+    if(lev&&!this.i){const [A,B,q]=trecho(CAJ_LEV,lev.u);dir=A[1].clone().lerp(B[1],q).normalize().transformDirection(_inv);if(!lev.u)this.dirArma.copy(dir)}
+    if(m.arma2)for(const w of[m.arma,m.arma2])w.scale.setScalar(lev?max(.001,smooth((lev.u-.93)/.07)):1);
     if(this.i==2){_e.set(mira3?-inc:.55,mira3?-this.tw:.25,mira3?0:-.2,'YXZ');m.arma.quaternion.slerp(_q.setFromEuler(_e),1-Math.exp(-26*dt));_e.order='XYZ';
       const arma=mira3>0&&k<.48;m.puxa=arma?clamp(this.maos[0].distanceTo(this.maos[1]),.225,.6):.225+(mira3?sin(k*90)*.05*mira3:0);const no=V(0,0,-m.puxa);
       m.corda.forEach((c,j)=>{const d=PONTA[j].clone().sub(no);c.scale.y=d.length();c.position.copy(no).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(CIMA,d.normalize())});
@@ -634,10 +661,10 @@ class Heroi{
     m.arma.visible=!this.sentado&&zona<2;if(m.arma2)m.arma2.visible=m.arma.visible
     // cabelo, pompons e cachecol atrasam em relação ao corpo
     m.soltos.forEach((s,q)=>{const [a1,b1]=this.molas[q],pano=s.pano?1:0;
-      s.rotation.x=a1.up(pano?clamp(vz*.16,-.2,1.25)*(q==2?.35:1)-inc+sin(t*7+q)*.09*run+.06:-vz*.05-bob*3,dt);
+      s.rotation.x=a1.up(pano?clamp(vz*.16,-.2,1.25)*(q==2?.35:1)-(lev?max(lev.p,-.15):inc)+sin(t*7+q)*.09*run+.06:-vz*.05-bob*3,dt);
       s.rotation.z=b1.up(clamp(giro*.05,-.5,.5)+bal*2+(pano?sin(t*1.6+q)*.05:0),dt)});
     // piscar
-    this.pisca-=dt;if(this.pisca<0)this.pisca=2+random()*3;m.olhos.scale.y=nd||this.deita>.55?.15:this.pisca<.12?.1:1;
+    this.pisca-=dt;if(this.pisca<0)this.pisca=2+random()*3;m.olhos.scale.y=nd||lev&&(lev.u<.07||abs(lev.u-.15)<.02||abs(lev.u-.43)<.05)?.12:this.pisca<.12?.1:1;
     const u=m.mat.uni;u.uGhost.value=damp(u.uGhost.value,this.sumido>0?.6:0,9,dt);u.uFlash.value=damp(u.uFlash.value,0,10,dt);
     const inteiro=u.uGhost.value<.3;for(const c of this.cont)c.visible=inteiro;
     this.raiz.visible=this.no&&!(this.inv>0&&!dash&&!this.sumido&&this.vida>0&&sin(t*45)>.3);
@@ -1273,7 +1300,7 @@ function hud(){
 }
 function poe([q,txt],tip){const s=$('say');s.hidden=false;s.className=tip?'tip':'';s.querySelector('img').hidden=q==null;if(q!=null)s.querySelector('img').src=zona==3&&passeioFotos[q]||retratos[q];s.querySelector('b').textContent=q==null?'':['Juba','Téo','Raí','Nanda','Avó','Cida','Bento'][q];s.querySelector('p').textContent=txt}
 function conversa(l,fim){jogo.prox=[];$('combo').hidden=$('aviso').hidden=true;jogo.fila={l:[...l],fim};$('pad').hidden=true;avanca()}
-function avanca(){const f=jogo.fila;if(!f)return;const p=f.l.shift();if(p){poe(p);if(p[2]!=null)herois[p[2]].acorda=true}else{herois.forEach(h=>h.deita=0);jogo.fila=null;$('say').hidden=true;$('pad').hidden=false;f.fim()}}
+function avanca(){const f=jogo.fila;if(!f)return;const p=f.l.shift();if(p){poe(p);if(p[2]!=null)herois[p[2]].acorda=true}else{herois.forEach(h=>h.acorda=true);jogo.fila=null;$('say').hidden=true;$('pad').hidden=false;f.fim()}}
 function fala(p,t=4,...prox){if(Array.isArray(p[0])){prox=p.slice(1);p=p[0];t=3.4}jogo.prox=prox;poe(p,true);jogo.tFala=t}
 $('say').addEventListener('click',avanca);
 
@@ -1285,7 +1312,7 @@ function solteOnda(){jogo.fase='luta';jogo.espera=0;if(jogo.onda==0||cam.modo==0
   for(let i=0;i<n;i++){const a=b+(i-(n-1)/2)*.85,r=8+random()*2,p=V(sin(a)*r*.8,0,cos(a)*r*.8);colide(p,.9);jogo.ini.push(new Traga(p.x,p.z))}
   fala(FALAS.ondas[jogo.onda],4.5)}
 function posa(){herois.forEach((h,i)=>{h.pos.set(i?.9:-.3,0,i?6.2:5.4);h.pos.y=H(h.pos.x,h.pos.z);h.vel.set(0,0,0);h.yaw=PI*(i?.9:.74);h.act=null;h.dash=0})} // lado a lado para conversar
-function comeca(onda=0,semIntro,caiu){if(!semIntro&&!caiu)return abertura();mudaZona(0);jogo.explora=false;jogo.luta=null;jogo.meta='';prepara(onda);if(semIntro)solteOnda();else{posa();herois.slice(0,2).forEach((h,i)=>{h.deita=1;h.acorda=false;h.yawF=h.yaw;h.yaw=h.yaw0=PI*.82+(innerHeight>innerWidth?(i?.55:-.5):i?1.9:-1.5)});cam.yaw=PI*.82;cam.alvo.set(.3,H(.3,5.8)+.3,5.8);jogo.fase='conversa';$('team').hidden=$('goal').hidden=true;conversa(FALAS.intro,()=>{$('team').hidden=$('goal').hidden=false;solteOnda()})}}
+function comeca(onda=0,semIntro,caiu){if(!semIntro&&!caiu)return abertura();mudaZona(0);jogo.explora=false;jogo.luta=null;jogo.meta='';prepara(onda);if(semIntro)solteOnda();else{posa();herois.slice(0,2).forEach((h,i)=>{h.deita=1;h.acorda=false;h.yawF=h.yaw;h.yaw=h.yaw0=h.yawD=PI*.82+(innerHeight>innerWidth?(i?.55:-.5):i?1.05:-.95)});cam.yaw=PI*.82;cam.alvo.set(.3,H(.3,5.8)+.3,5.8);jogo.fase='conversa';$('team').hidden=$('goal').hidden=true;conversa(FALAS.intro,()=>{$('team').hidden=$('goal').hidden=false;solteOnda()})}}
 function perdeu(){jogo.fase='fim';limpa();jogo.turma=jogo.rolo=null;$('rolo').hidden=$('vez').hidden=true;zeraCombo();$('say').hidden=true;setTimeout(()=>{$('hud').hidden=true;const e=$('end');e.hidden=false;e.querySelector('h2').textContent='A luz apagou';e.querySelector('p').textContent='Quando um Traga-Lume se abaixar e piscar, esquive para o lado. Troque de herói antes de ficar sem vida: quem descansa se recupera.';$('again').textContent='Tentar de novo';jogo.voltar=()=>zona==1?masmorra(jogo.sala,true):comeca(jogo.onda,true)},1300)}
 function venceu(){jogo.fase='vitoria';limpa();herois.forEach(h=>{h.vida=max(h.vida,1);h.caido=0;h.sumido=0;h.comemora=1});hud();som.lume();
   setTimeout(()=>{herois.forEach(h=>h.comemora=0);posa();cam.yaw=PI*.7;cam.alvo.set(.3,1,5.8);jogo.fase='conversa';conversa(FALAS.fim,()=>{cam.yaw=0;jogo.explora=true;jogo.meta='Entre na caverna';jogo.fase='luta';hud()})},2600)}
